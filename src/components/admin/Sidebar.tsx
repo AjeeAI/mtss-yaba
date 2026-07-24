@@ -1,17 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabase/client';
 import { 
   LayoutDashboard, 
   Megaphone, 
-  Users, 
-  GraduationCap, 
-  School, 
+  Images, 
   Settings, 
   X, 
   Building2, 
-  LogOut 
+  LogOut,
+  GraduationCap,
+  MessageSquare // <-- Imported new icon
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -21,16 +22,27 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
 
-  // Store the actual Lucide component reference in the array
   const navLinks = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Announcements', path: '/announcements', icon: Megaphone },
-    { name: 'Students', path: '/students', icon: Users },
-    { name: 'Faculty', path: '/faculty', icon: GraduationCap },
-    { name: 'Classes', path: '/classes', icon: School },
-    { name: 'Settings', path: '/settings', icon: Settings },
+    { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
+    { name: 'Admissions', path: '/admin/admissions', icon: GraduationCap },
+    { name: 'Enquiries', path: '/admin/enquiries', icon: MessageSquare }, // <-- Added new route
+    { name: 'Announcements', path: '/admin/announcements', icon: Megaphone },
+    { name: 'Gallery', path: '/admin/gallery-manager', icon: Images },
+    { name: 'Settings', path: '/admin/settings', icon: Settings },
   ];
+
+  const handleSignOut = async () => {
+    // 1. Tell Supabase to destroy the current session
+    await supabase.auth.signOut();
+    
+    // 2. Push the user to the login page
+    router.push('/admin/login');
+    
+    // 3. Force a router refresh to clear out any cached authenticated states
+    router.refresh(); 
+  };
 
   return (
     <aside 
@@ -64,14 +76,15 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Navigation Links */}
       <ul className="flex-1 space-y-1">
         {navLinks.map((link) => {
-          const isActive = pathname?.includes(link.path);
-          const Icon = link.icon; // Extract component to render it
+          // Exact match OR starts with parent path
+          const isActive = pathname === link.path || (link.path !== '/admin/dashboard' && pathname?.startsWith(link.path + '/'));
+          const Icon = link.icon; 
           
           return (
             <li key={link.path}>
               <Link 
                 href={link.path}
-                onClick={() => onClose()} 
+                onClick={() => onClose()} // close mobile menu on click
                 className={`
                   flex items-center gap-4 py-3 px-6 transition-colors
                   ${isActive 
@@ -88,9 +101,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         })}
       </ul>
       
-      {/* Footer Area */}
+      {/* Footer Area with fully wired Sign Out */}
       <div className="px-6 pt-6 border-t border-admin-primary-container mt-auto">
-        <button className="flex items-center gap-4 text-gray-400 hover:text-red-400 transition-colors w-full py-2">
+        <button 
+          onClick={handleSignOut}
+          className="flex items-center gap-4 text-gray-400 hover:text-red-400 transition-colors w-full py-2"
+        >
           <LogOut size={20} />
           <span className="font-semibold text-sm">Sign Out</span>
         </button>

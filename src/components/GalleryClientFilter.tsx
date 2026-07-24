@@ -1,20 +1,45 @@
 'use client';
 import React, { useState, useMemo, useEffect } from 'react';
-import Image from 'next/image';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { Play, X, Video } from 'lucide-react'; 
+
+// Format HEIC image URLs
+const formatUrl = (url: string) => url ? url.replace(/\.(heic|heif)$/i, '.jpg') : '';
+
+// Helper to extract the core YouTube ID
+const getYouTubeId = (url: string) => {
+  if (!url) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2].length === 11) ? match[2] : null;
+};
+
+// Generates the thumbnail URL using the extracted ID
+const getYouTubeThumbnail = (url: string) => {
+  const id = getYouTubeId(url);
+  return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
+};
 
 export default function GalleryClientFilter() {
-  const [activeCategory, setActiveCategory] = useState<string>("");
+  const [activeCategory, setActiveCategory] = useState<string>("All");
   const [activeAlbum, setActiveAlbum] = useState<string | null>(null);
+  
+  // Modal States
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
+  const [viewingImage, setViewingImage] = useState<string | null>(null);
 
   // 1. Fetch Categories
+// 1. Fetch Categories
   const { data: dynamicCategories = [] } = useQuery({
     queryKey: ['gallery-categories'],
     queryFn: async () => {
       const res = await fetch('/api/categories');
-      if (!res.ok) return [];
+      if (!res.ok) return ["All"];
       const data = await res.json();
-      return data.categories.filter((cat: string) => cat !== "All");
+      
+      // Filter out 'All' if it exists in the DB, then forcefully add it to the very front!
+      const fetchedCats = data.categories.filter((cat: string) => cat !== "All");
+      return ["All", ...fetchedCats];
     }
   });
 
@@ -26,23 +51,20 @@ export default function GalleryClientFilter() {
   }, [dynamicCategories, activeCategory]);
 
   // 2. Fetch Images for the Category
- // Inside components/GalleryClientFilter.tsx
+  const fetchImages = async ({ pageParam = 0 }) => {
+    const res = await fetch(`/api/gallery?category=${activeCategory}&cursor=${pageParam}`);
+    if (!res.ok) throw new Error('Network response was not ok');
+    return res.json();
+  };
 
-const fetchImages = async ({ pageParam = 0 }) => {
-  // We point to our new API route which queries Supabase
-  const res = await fetch(`/api/gallery?category=${activeCategory}&cursor=${pageParam}`);
-  if (!res.ok) throw new Error('Network response was not ok');
-  return res.json();
-};
-
-const { data, fetchNextPage, hasNextPage, isFetchingNextPage, status } = useInfiniteQuery({
-  queryKey: ['gallery', activeCategory],
-  queryFn: fetchImages,
-  // The API now returns a numeric cursor, so we use 0 as the initial page
-  initialPageParam: 0,
-  getNextPageParam: (lastPage) => lastPage.nextCursor,
-  enabled: !!activeCategory,
-});
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, status } = useInfiniteQuery({
+    queryKey: ['gallery', activeCategory],
+    queryFn: fetchImages,
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    enabled: !!activeCategory,
+  });
+  
   const allImages = data ? data.pages.flatMap(page => page.images) : [];
 
   const groupedAlbums = useMemo(() => {
@@ -61,7 +83,7 @@ const { data, fetchNextPage, hasNextPage, isFetchingNextPage, status } = useInfi
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
       
       {/* --- STYLIZED CATEGORY PILLS --- */}
       <div className="flex flex-wrap justify-center gap-3 sm:gap-4 mb-16">
@@ -77,7 +99,6 @@ const { data, fetchNextPage, hasNextPage, isFetchingNextPage, status } = useInfi
                   : "text-gray-600 bg-white border border-gray-200 hover:border-transparent hover:shadow-lg hover:-translate-y-0.5"
               }`}
             >
-              {/* Animated Background for Active State */}
               {isActive && (
                 <div className="absolute inset-0 bg-gradient-to-r from-[#A93226] to-[#8E281F] z-0"></div>
               )}
@@ -101,51 +122,54 @@ const { data, fetchNextPage, hasNextPage, isFetchingNextPage, status } = useInfi
       )}
 
       {/* --- VIEW 1: ALBUM GRID (Sleek Cards) --- */}
-      {/* --- VIEW 1: ALBUM GRID (Sleek Cards) --- */}
       {status === 'success' && !activeAlbum && (
         <div className="flex flex-wrap justify-center gap-8 xl:gap-10">
           {Object.keys(groupedAlbums).length === 0 ? (
             <div className="col-span-full flex flex-col items-center justify-center py-32 text-gray-400 bg-gray-50/50 rounded-3xl border border-dashed border-gray-200">
-              <svg className="w-16 h-16 mb-4 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
+              <Video className="w-16 h-16 mb-4 text-gray-300" />
               <p className="text-lg font-medium text-gray-500">No albums in this category yet</p>
             </div>
           ) : (
             Object.keys(groupedAlbums).map((albumName) => {
               const albumImages = groupedAlbums[albumName];
               const coverImage = albumImages[0]; 
+              const isVideo = coverImage?.media_type === 'video';
+              const coverImgUrl = isVideo ? getYouTubeThumbnail(coverImage.src) : formatUrl(coverImage?.src);
 
               return (
                 <div 
                   key={albumName} 
                   onClick={() => setActiveAlbum(albumName)}
-                  // 🚨 FIX: Using flex-none + width constraint to ensure card stays at a perfect size
                   className="group flex-none w-[320px] sm:w-[350px] cursor-pointer rounded-3xl overflow-hidden bg-white shadow-[0_4px_20px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] hover:-translate-y-2 transition-all duration-500 border border-gray-50 flex flex-col"
                 >
-                  {/* Image Container */}
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-[#3B2353]/5 to-[#A93226]/5">
-                    {coverImage ? (
-                      <Image
-                        src={coverImage.src}
-                        alt={albumName}
-                        fill
-                        unoptimized
-                        className="object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
-                        sizes="(max-width: 640px) 100vw, 350px"
-                      />
+                    {coverImgUrl ? (
+                      <>
+                        <img
+                          src={coverImgUrl}
+                          alt={albumName}
+                          loading="lazy"
+                          className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+                          onError={(e) => { e.currentTarget.src = 'https://placehold.co/600x400/f8fafc/94a3b8?text=Image+Unavailable'; }}
+                        />
+                        {isVideo && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/10">
+                            <div className="bg-[#A93226]/90 rounded-full p-3 backdrop-blur-sm shadow-lg">
+                              <Play size={24} className="text-white fill-white" />
+                            </div>
+                          </div>
+                        )}
+                      </>
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-50">
-                        <svg className="w-12 h-12 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                        </svg>
+                        <Video className="w-12 h-12 text-gray-300" />
                       </div>
                     )}
                     
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-500"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-500 pointer-events-none"></div>
                     
-                    <div className="absolute top-4 right-4 bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-bold tracking-wide px-4 py-1.5 rounded-full shadow-lg">
-                      {albumImages.length} {albumImages.length === 1 ? 'Photo' : 'Photos'}
+                    <div className="absolute top-4 right-4 bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-bold tracking-wide px-4 py-1.5 rounded-full shadow-lg pointer-events-none">
+                      {albumImages.length} {albumImages.length === 1 ? 'Item' : 'Items'}
                     </div>
                   </div>
 
@@ -194,30 +218,59 @@ const { data, fetchNextPage, hasNextPage, isFetchingNextPage, status } = useInfi
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              {groupedAlbums[activeAlbum]?.length} Shots
+              {groupedAlbums[activeAlbum]?.length} Media Items
             </div>
           </div>
 
-          {/* Photos Grid */}
+          {/* Media Grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-            {groupedAlbums[activeAlbum].map((image: any, i: number) => (
-              <div 
-                key={image.id} 
-                className="group relative aspect-square rounded-2xl overflow-hidden bg-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-zoom-in"
-                style={{ animationDelay: `${i * 50}ms` }} // Slight stagger effect
-              >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  unoptimized
-                  className="object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                />
-                {/* Darken slightly on hover for focus */}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
-              </div>
-            ))}
+            {groupedAlbums[activeAlbum].map((image: any, i: number) => {
+              const isVideo = image.media_type === 'video';
+              const ytId = isVideo ? getYouTubeId(image.src) : null;
+              const itemImgUrl = isVideo ? getYouTubeThumbnail(image.src) : formatUrl(image.src);
+
+              return (
+                <div 
+                  key={image.id} 
+                  className="group relative aspect-square rounded-2xl overflow-hidden bg-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer"
+                  style={{ animationDelay: `${i * 50}ms` }}
+                  onClick={() => {
+                    if (isVideo) {
+                      if (ytId) setPlayingVideoId(ytId);
+                      else window.open(image.src, '_blank'); 
+                    } else {
+                      if (itemImgUrl) setViewingImage(itemImgUrl);
+                    }
+                  }}
+                >
+                  {itemImgUrl ? (
+                    <>
+                      <img
+                        src={itemImgUrl}
+                        alt={image.alt || 'Gallery Media'}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+                        onError={(e) => { e.currentTarget.src = 'https://placehold.co/600x400/f8fafc/94a3b8?text=Image+Unavailable'; }}
+                      />
+                      {isVideo && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/30 transition-colors duration-300">
+                          <div className="bg-[#A93226]/90 rounded-full p-3 backdrop-blur-sm shadow-lg transform group-hover:scale-110 transition-transform duration-300">
+                            <Play size={24} className="text-white fill-white" />
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-[#3B2353] opacity-60">
+                      <Video size={48} className="mb-2" />
+                    </div>
+                  )}
+                  
+                  {/* Subtle dark overlay on hover for images */}
+                  {!isVideo && <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 pointer-events-none"></div>}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -248,6 +301,61 @@ const { data, fetchNextPage, hasNextPage, isFetchingNextPage, status } = useInfi
           </button>
         </div>
       )}
+
+      {/* --- LIGHTBOX MODALS --- */}
+      
+      {/* Embedded Video Modal */}
+      {playingVideoId && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 sm:p-6 transition-all animate-in fade-in duration-300"
+          onClick={() => setPlayingVideoId(null)}
+        >
+          <div className="relative w-full max-w-5xl aspect-video bg-black rounded-2xl shadow-2xl overflow-hidden ring-1 ring-white/10 animate-in zoom-in-95 duration-400">
+            <button
+              onClick={() => setPlayingVideoId(null)}
+              className="absolute top-4 right-4 z-10 p-2 bg-black/50 hover:bg-[#A93226] text-white rounded-full backdrop-blur-md transition-colors"
+              title="Close Video"
+            >
+              <X size={24} />
+            </button>
+            <iframe
+              src={`https://www.youtube.com/embed/${playingVideoId}?autoplay=1&rel=0`}
+              title="YouTube video player"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full border-0"
+            ></iframe>
+          </div>
+        </div>
+      )}
+
+      {/* High-Resolution Image Modal */}
+      {viewingImage && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 sm:p-6 transition-all animate-in fade-in duration-300"
+          onClick={() => setViewingImage(null)} 
+        >
+          <button
+            onClick={() => setViewingImage(null)}
+            className="absolute top-6 right-6 z-10 p-2 bg-black/50 hover:bg-[#A93226] text-white rounded-full backdrop-blur-md transition-colors shadow-lg"
+            title="Close Image"
+          >
+            <X size={24} />
+          </button>
+          
+          <div 
+            className="relative w-full max-w-6xl h-full max-h-[90vh] flex items-center justify-center animate-in zoom-in-95 duration-400"
+            onClick={(e) => e.stopPropagation()} 
+          >
+            <img
+              src={viewingImage}
+              alt="Expanded view"
+              className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl ring-1 ring-white/5"
+            />
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

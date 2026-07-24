@@ -26,13 +26,14 @@ export async function GET(request: Request) {
     if (error) throw error;
 
     // Transform the data to match what GalleryClientFilter expects
+    // Transform the data to match what GalleryClientFilter expects
     const images = data.map((media) => ({
       id: media.id,
       src: media.url,
       album: media.album,
       category: media.category,
       alt: media.alt_text || 'MTSS Gallery Media',
-      mediaType: media.media_type // Passing this down so the frontend knows if it's a video!
+      media_type: media.media_type // Changed from mediaType to media_type
     }));
 
     // Determine the next cursor for infinite scrolling

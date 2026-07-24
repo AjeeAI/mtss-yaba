@@ -30,9 +30,19 @@ export async function middleware(request: NextRequest) {
   // Get the current user session
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Protect admin routes
-  if (!user && request.nextUrl.pathname.startsWith('/admin')) {
-    return NextResponse.redirect(new URL('/login', request.url))
+  // Define our route conditions
+  const isAdminRoute = request.nextUrl.pathname.startsWith('/admin')
+  const isLoginPage = request.nextUrl.pathname === '/admin/login'
+
+  // Protect admin routes: Redirect to login if not authenticated AND not already on the login page
+  if (!user && isAdminRoute && !isLoginPage) {
+    return NextResponse.redirect(new URL('/admin/login', request.url))
+  }
+
+  // Prevent logged-in users from seeing the login page
+  if (user && isLoginPage) {
+    // Replace '/admin/dashboard' with whatever your main admin landing page is
+    return NextResponse.redirect(new URL('/admin/dashboard', request.url))
   }
 
   return response

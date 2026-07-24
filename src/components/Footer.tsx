@@ -18,17 +18,17 @@ export default function Footer() {
           </p>
         </FadeUpItem>
 
-        {/* 2. Quick Links */}
+        {/* 2. Quick Links (Updated with new routes & Contact) */}
         <FadeUpItem>
           <h4 className="font-bold mb-6 text-sm uppercase tracking-widest text-[#D4AF37]">Quick Links</h4>
           <ul className="text-sm space-y-4 opacity-80">
             <li>
-              <Link href="/#about" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
+              <Link href="/about" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> About Us
               </Link>
             </li>
             <li>
-              <Link href="/#academics" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
+              <Link href="/academics" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> Academics
               </Link>
             </li>
@@ -42,41 +42,42 @@ export default function Footer() {
                 <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> Full Gallery
               </Link>
             </li>
+            <li>
+              <Link href="/contact" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> Contact Us
+              </Link>
+            </li>
           </ul>
         </FadeUpItem>
 
-        {/* 3. Admissions & Portal */}
+        {/* 3. Admissions & Portal (Updated to remove Typeform and use internal routes) */}
         <FadeUpItem>
           <h4 className="font-bold mb-6 text-sm uppercase tracking-widest text-[#D4AF37]">Admissions</h4>
           <ul className="text-sm space-y-4 opacity-80">
             <li>
-              <Link href="/#admissions" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
+              <Link href="/admissions" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> How to Apply
               </Link>
             </li>
             <li>
-              <a href="https://form.typeform.com/to/lcW39zo1" target="_blank" rel="noopener noreferrer" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
+              <Link href="/admissions" target="_blank" rel="noopener noreferrer" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> Start Application
-              </a>
-            </li>
-            <li>
-              <Link href="/login" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> Student Portal
               </Link>
             </li>
+            
           </ul>
         </FadeUpItem>
 
         {/* 4. Contact / Location & Socials */}
         <FadeUpItem>
-          <h4 className="font-bold mb-6 text-sm uppercase tracking-widest text-[#D4AF37]">Contact Us</h4>
+          <h4 className="font-bold mb-6 text-sm uppercase tracking-widest text-[#D4AF37]">Find Us</h4>
           <address className="text-sm space-y-3 opacity-80 not-italic leading-relaxed mb-6">
             <p className="flex items-start gap-3">
               <svg className="w-5 h-5 shrink-0 mt-0.5 text-[#D4AF37]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <span>Mountain Top City,<br/>Lagos-Ibadan Expressway,<br/>Ogun State, Nigeria.</span>
+              <span>2, Olanrewaju Adeniyi Close,<br/>Onike,<br/>Lagos State, Nigeria.</span>
             </p>
             <p className="flex items-center gap-3 pt-2">
               <svg className="w-5 h-5 shrink-0 text-[#D4AF37]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,7 +89,7 @@ export default function Footer() {
             </p>
           </address>
 
-          {/* Social Media Links (Left Aligned to match reference image) */}
+          {/* Social Media Links */}
           <div className="flex justify-start items-center gap-6 pt-2">
             {/* Instagram */}
             <a 

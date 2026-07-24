@@ -6,15 +6,18 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useScrollspy } from '@/hooks/useScrollspy';
 import { Bell } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
+import { useQuery } from '@tanstack/react-query';
 import AnnouncementModal, { Announcement } from '@/components/AnnouncementModal';
 
+// --- UPDATED LINKS HERE (Added Contact) ---
 const navLinks = [
   { name: 'Home', href: '/#home', id: 'home' },
-  { name: 'About MTSS', href: '/#about', id: 'about' },
-  { name: 'Academics', href: '/#academics', id: 'academics' },
+  { name: 'About MTSS', href: '/about', id: 'about' },
+  { name: 'Academics', href: '/academics', id: 'academics' },
   { name: 'Campus Life', href: '/#campus-life', id: 'campus-life' },
   { name: 'Reviews', href: '/#testimonials', id: 'testimonials' },
   { name: 'Full Gallery', href: '/gallery', id: 'gallery' },
+  { name: 'Contact Us', href: '/contact', id: 'contact' },
 ];
 
 export default function Navbar() {
@@ -31,6 +34,25 @@ export default function Navbar() {
 
   const hashIds = navLinks.filter(link => link.href.includes('#')).map(link => link.id);
   const activeSection = useScrollspy(hashIds);
+
+  // Fetch Global Admissions Setting (Cached automatically by React Query!)
+  const { data: settings } = useQuery({
+    queryKey: ['site-settings'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .select('admissions_open')
+        .eq('id', 1)
+        .single();
+      
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error fetching site settings:', error);
+      }
+      return data;
+    }
+  });
+
+  const isAdmissionsOpen = settings?.admissions_open === true;
 
   // Fetch Announcements
   useEffect(() => {
@@ -100,8 +122,8 @@ export default function Navbar() {
     <>
       <nav 
         className={`fixed w-full top-0 z-50 transition-all duration-300 ${
-          isScrolled || pathname !== '/' 
-            ? 'bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 py-1' 
+          isScrolled 
+            ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-gray-200/50 py-1' 
             : 'bg-transparent border-transparent py-3'
         }`}
       >
@@ -140,7 +162,7 @@ export default function Navbar() {
                       href={link.href}
                       onClick={(e) => handleNavClick(e, link.href, link.id)}
                       className={`text-sm font-medium transition-colors duration-300 ${
-                        isScrolled || pathname !== '/'
+                        isScrolled
                           ? (isActive ? 'text-[#3B2353] font-bold' : 'text-gray-800 hover:text-[#A93226]')
                           : (isActive ? 'text-white font-bold drop-shadow-md' : 'text-white/90 hover:text-[#D4AF37] drop-shadow-md')
                       }`}
@@ -155,21 +177,25 @@ export default function Navbar() {
             {/* CTA Buttons & Notification Bell (Desktop) */}
             <div className="hidden lg:flex lg:flex-1 items-center justify-end space-x-4">
               
-              <Link 
-                href="/#admissions"
-                onClick={(e) => handleNavClick(e, '/#admissions', 'admissions')} 
-                className={`px-5 py-2 text-sm font-bold bg-[#D4AF37] text-[#3B2353] rounded hover:bg-[#c5a130] transition-colors cursor-pointer ${
-                  isScrolled || pathname !== '/' ? 'shadow-sm' : 'shadow-lg'
-                }`}
-              >
-                Apply Now
-              </Link>
+              {/* Conditionally Render Apply Now */}
+              {isAdmissionsOpen && (
+                <Link 
+                  href="/admissions"
+                  target='_blank'
+                  onClick={(e) => handleNavClick(e, '/admissions', 'admissions')} 
+                  className={`px-5 py-2 text-sm font-bold bg-[#D4AF37] text-[#3B2353] rounded hover:bg-[#c5a130] transition-colors cursor-pointer ${
+                    isScrolled ? 'shadow-sm' : 'shadow-lg'
+                  }`}
+                >
+                  Apply Now
+                </Link>
+              )}
 
               {/* Notification Bell */}
               <button 
                 onClick={() => setIsModalOpen(true)}
                 className={`relative p-2 transition-colors focus:outline-none ${
-                  isScrolled || pathname !== '/' 
+                  isScrolled 
                     ? 'text-gray-600 hover:text-[#3B2353]' 
                     : 'text-white/90 hover:text-white drop-shadow-md'
                 }`}
@@ -190,7 +216,7 @@ export default function Navbar() {
               <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={`focus:outline-none transition-colors duration-300 ${
-                  isScrolled || pathname !== '/' ? 'text-[#3B2353]' : 'text-white drop-shadow-md'
+                  isScrolled ? 'text-[#3B2353]' : 'text-white drop-shadow-md'
                 }`}
               >
                 <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -206,7 +232,7 @@ export default function Navbar() {
               <button 
                 onClick={() => setIsModalOpen(true)}
                 className={`relative p-2 transition-colors focus:outline-none ${
-                  isScrolled || pathname !== '/' 
+                  isScrolled 
                     ? 'text-gray-600' 
                     : 'text-white drop-shadow-md'
                 }`}
@@ -242,21 +268,25 @@ export default function Navbar() {
                   </Link>
                 );
               })}
-              <div className="mt-4 pt-4 border-t border-gray-200/50 flex flex-col space-y-3 px-3">
-                <Link 
-                  href="/#admissions" 
-                  onClick={(e) => handleNavClick(e, '/#admissions', 'admissions')} 
-                  className="text-center px-5 py-3 text-sm font-bold bg-[#D4AF37] text-[#3B2353] rounded hover:bg-[#c5a130] transition-colors"
-                >
-                  Apply Now
-                </Link>
-              </div>
+              
+              {/* Conditionally Render Apply Now on Mobile */}
+              {isAdmissionsOpen && (
+                <div className="mt-4 pt-4 border-t border-gray-200/50 flex flex-col space-y-3 px-3">
+                  <Link 
+                    href="/admissions" 
+                    onClick={(e) => handleNavClick(e, '/admissions', 'admissions')} 
+                    className="text-center px-5 py-3 text-sm font-bold bg-[#D4AF37] text-[#3B2353] rounded hover:bg-[#c5a130] transition-colors"
+                  >
+                    Apply Now
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         )}
       </nav>
 
-      {/* Global Announcement Modal - Moved OUTSIDE the <nav> to fix backdrop-blur clipping */}
+      {/* Global Announcement Modal */}
       <AnnouncementModal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 

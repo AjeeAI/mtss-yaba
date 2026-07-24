@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import QueryProvider from "@/components/QueryProvider"; // <-- Added import
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Mountain Top Secondary School | Onike Yaba",
+    default: "Mountain Top Secondary School",
     template: "%s | MTSS Onike Yaba",
   },
   description: "Raising a Total Child: Spiritually, Academically, and Morally Sound. Join the Army of Valiant Christian Scholars at Mountain Top Secondary School, Onike Yaba.",
@@ -59,7 +61,6 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased scroll-smooth`}
     >
-      {/* Removed bg-white from the body and added relative positioning */}
       <body className="min-h-full flex flex-col text-gray-900 selection:bg-[#D4AF37] selection:text-[#3B2353] relative">
         
         {/* 1. Global Fixed Parallax Background */}
@@ -73,7 +74,12 @@ export default function RootLayout({
         
         {/* 3. Your Website Content */}
         <div className="relative z-0 flex flex-col min-h-screen">
-          {children}
+          {/* Wrap children with the new QueryProvider */}
+          <QueryProvider>
+            {children}
+            <SpeedInsights />
+          </QueryProvider>
+
         </div>
         
       </body>
