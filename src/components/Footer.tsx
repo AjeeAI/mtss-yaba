@@ -14,17 +14,17 @@ export default function Footer() {
         <FadeUpItem>
           <h4 className="font-serif font-bold mb-4 text-[#D4AF37] text-2xl tracking-widest">MTSS</h4>
           <p className="text-sm italic opacity-90 leading-relaxed pr-4">
-            "Raising an army of valiant Christian scholars equipped to lead and transform their generation."
+            &ldquo;Raising children spiritually, morally, and academically who will be confidently assured of a place in society.&rdquo;
           </p>
         </FadeUpItem>
 
-        {/* 2. Quick Links (Updated with new routes & Contact) */}
+        {/* 2. Quick Links & Admissions */}
         <FadeUpItem>
-          <h4 className="font-bold mb-6 text-sm uppercase tracking-widest text-[#D4AF37]">Quick Links</h4>
-          <ul className="text-sm space-y-4 opacity-80">
+          <h4 className="font-bold mb-6 text-sm uppercase tracking-widest text-[#D4AF37]">Explore</h4>
+          <ul className="text-sm space-y-3 opacity-80">
             <li>
               <Link href="/about" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> About Us
+                <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> About MTSS
               </Link>
             </li>
             <li>
@@ -43,6 +43,11 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/admissions" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> Admissions
+              </Link>
+            </li>
+            <li>
               <Link href="/contact" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> Contact Us
               </Link>
@@ -50,22 +55,30 @@ export default function Footer() {
           </ul>
         </FadeUpItem>
 
-        {/* 3. Admissions & Portal (Updated to remove Typeform and use internal routes) */}
+        {/* 3. Our Campuses & Sister Schools */}
         <FadeUpItem>
-          <h4 className="font-bold mb-6 text-sm uppercase tracking-widest text-[#D4AF37]">Admissions</h4>
-          <ul className="text-sm space-y-4 opacity-80">
-            <li>
-              <Link href="/admissions" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> How to Apply
-              </Link>
-            </li>
-            <li>
-              <Link href="/admissions" target="_blank" rel="noopener noreferrer" className="hover:text-[#D4AF37] transition-colors duration-300 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> Start Application
-              </Link>
-            </li>
-            
-          </ul>
+          <h4 className="font-bold mb-6 text-sm uppercase tracking-widest text-[#D4AF37]">Our Campuses</h4>
+          <div className="space-y-4 text-xs opacity-90 leading-relaxed">
+            <div className="border-l-2 border-[#D4AF37] pl-3">
+              <p className="font-bold text-white text-sm">Onike Secondary School</p>
+              <p className="text-[11px] text-[#D4AF37] font-medium">Main Campus &bull; Secondary</p>
+              <p className="text-gray-300 mt-0.5">2, Olanrewaju Adeniyi Close, Onike, Yaba, Lagos</p>
+            </div>
+
+            <div className="border-l-2 border-white/20 pl-3">
+              <p className="font-bold text-white text-sm">Prayer City Campus</p>
+              <p className="text-[11px] text-[#D4AF37] font-medium">Nursery &amp; Primary School</p>
+              <p className="text-gray-300 mt-0.5">KM 12, Lagos-Ibadan Expressway, Ibafo</p>
+              <p className="text-gray-400 mt-1">Tel: 07031348090, 07012638125</p>
+            </div>
+
+            <div className="border-l-2 border-white/20 pl-3">
+              <p className="font-bold text-white text-sm">Akoka Campus</p>
+              <p className="text-[11px] text-[#D4AF37] font-medium">Nursery &amp; Primary School</p>
+              <p className="text-gray-300 mt-0.5">97/99, St. Finbarrs Road, Akoka, Lagos</p>
+              <p className="text-gray-400 mt-1">Tel: 08182610827, 07084474052</p>
+            </div>
+          </div>
         </FadeUpItem>
 
         {/* 4. Contact / Location & Socials */}

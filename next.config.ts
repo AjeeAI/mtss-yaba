@@ -11,6 +11,20 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/campuses/:slug*',
+        destination: '/about#our-campuses',
+        permanent: true,
+      },
+      {
+        source: '/campuses',
+        destination: '/about#our-campuses',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -3,20 +3,24 @@
 import { useState, useRef, useMemo } from 'react';
 import { X, Loader2, ImagePlus, Image as ImageIcon, Trash2, Upload, Link as LinkIcon, Film, Info } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
+import { isValidHttpUrl } from '@/lib/security';
+import { DEFAULT_CAMPUS, GALLERY_CAMPUSES } from '@/lib/gallery';
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
   media: any[];
+  defaultCampus?: string;
 }
 
-export default function UploadModal({ isOpen, onClose, onSuccess, media }: Props) {
+export default function UploadModal({ isOpen, onClose, onSuccess, media, defaultCampus = DEFAULT_CAMPUS }: Props) {
   const [mediaType, setMediaType] = useState<'image' | 'video'>('image');
   const [uploadMethod, setUploadMethod] = useState<'file' | 'link'>('file');
   const [linkUrl, setLinkUrl] = useState('');
 
   const [file, setFile] = useState<File | null>(null);
+  const [selectedCampus, setSelectedCampus] = useState<string | null>(null);
   const [category, setCategory] = useState('');
   const [album, setAlbum] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -26,13 +30,22 @@ export default function UploadModal({ isOpen, onClose, onSuccess, media }: Props
   const [isUploading, setIsUploading] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const campus = selectedCampus ?? (defaultCampus || DEFAULT_CAMPUS);
 
-  const allUniqueCategories = useMemo(() => Array.from(new Set(media.map(item => item.category).filter(Boolean))), [media]);
+  const campusMedia = useMemo(
+    () => media.filter((item) => (item.campus || DEFAULT_CAMPUS) === campus),
+    [media, campus]
+  );
+
+  const allUniqueCategories = useMemo(
+    () => Array.from(new Set(campusMedia.map((item) => item.category).filter(Boolean))),
+    [campusMedia]
+  );
   const contextualAlbums = useMemo(() => {
-    if (!category.trim()) return Array.from(new Set(media.map(item => item.album).filter(Boolean)));
-    const relevantMedia = media.filter(item => item.category?.toLowerCase() === category.trim().toLowerCase());
-    return Array.from(new Set(relevantMedia.map(item => item.album).filter(Boolean)));
-  }, [media, category]);
+    if (!category.trim()) return Array.from(new Set(campusMedia.map((item) => item.album).filter(Boolean)));
+    const relevantMedia = campusMedia.filter((item) => item.category?.toLowerCase() === category.trim().toLowerCase());
+    return Array.from(new Set(relevantMedia.map((item) => item.album).filter(Boolean)));
+  }, [campusMedia, category]);
 
   if (!isOpen) return null;
 
@@ -105,7 +118,10 @@ export default function UploadModal({ isOpen, onClose, onSuccess, media }: Props
     e.preventDefault();
     
     if (uploadMethod === 'file' && !file) return alert("Please select a file.");
-    if (uploadMethod === 'link' && !linkUrl.trim()) return alert("Please enter a valid link.");
+    if (uploadMethod === 'link') {
+      if (!linkUrl.trim()) return alert("Please enter a valid link.");
+      if (!isValidHttpUrl(linkUrl.trim())) return alert("Please enter a valid HTTP or HTTPS link.");
+    }
     if (!category.trim() || !album.trim()) return alert("Please provide a category and album.");
     
     setIsUploading(true);
@@ -135,6 +151,7 @@ export default function UploadModal({ isOpen, onClose, onSuccess, media }: Props
       const { error } = await supabase.from('gallery_media').insert([{
         media_type: mediaType, 
         url: finalUrl, 
+        campus: campus || DEFAULT_CAMPUS,
         category: category.trim(), 
         album: album.trim(), 
         alt_text: uploadMethod === 'file' ? file?.name : `${mediaType} from link`
@@ -143,6 +160,7 @@ export default function UploadModal({ isOpen, onClose, onSuccess, media }: Props
       if (error) throw error;
       
       clearFileState();
+      setSelectedCampus(null);
       setCategory('');
       setAlbum('');
       setMediaType('image');
@@ -168,7 +186,7 @@ export default function UploadModal({ isOpen, onClose, onSuccess, media }: Props
           <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
             <ImagePlus size={20} className="text-admin-primary" /> Upload Asset
           </h3>
-          <button onClick={() => { clearFileState(); onClose(); }} className="text-gray-400 hover:text-gray-700 hover:rotate-90 transition-all rounded-full p-1">
+          <button onClick={() => { clearFileState(); setSelectedCampus(null); onClose(); }} className="text-gray-400 hover:text-gray-700 hover:rotate-90 transition-all rounded-full p-1">
             <X size={20} />
           </button>
         </div>
@@ -297,6 +315,22 @@ export default function UploadModal({ isOpen, onClose, onSuccess, media }: Props
             </div>
           )}
 
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Campus</label>
+            <select
+              value={campus}
+              onChange={(e) => setSelectedCampus(e.target.value)}
+              className="w-full border border-gray-200 rounded-lg p-2.5 text-sm bg-white outline-none shadow-sm focus:ring-2 focus:ring-admin-primary/20 focus:border-admin-primary transition-all"
+              required
+            >
+              {GALLERY_CAMPUSES.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">Category</label>
@@ -311,7 +345,7 @@ export default function UploadModal({ isOpen, onClose, onSuccess, media }: Props
           </div>
 
           <div className="mt-2 pt-4 border-t border-gray-100 flex justify-end gap-3">
-            <button type="button" onClick={() => { clearFileState(); onClose(); }} className="px-5 py-2.5 text-gray-600 font-medium hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
+            <button type="button" onClick={() => { clearFileState(); setSelectedCampus(null); onClose(); }} className="px-5 py-2.5 text-gray-600 font-medium hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
             <button type="submit" disabled={isSubmitDisabled} className="px-6 py-2.5 bg-admin-primary text-white font-bold rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm transition-all">
               {isUploading ? <><Loader2 size={18} className="animate-spin" /> Processing...</> : "Upload & Save"}
             </button>

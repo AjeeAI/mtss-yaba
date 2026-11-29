@@ -5,7 +5,7 @@ import { List, Filter, RefreshCw, Clock, Trash2, Pencil, ChevronLeft, ChevronRig
 interface Props {
   broadcasts: Broadcast[];
   onDelete: (id: string | number) => void;
-  onEdit: (broadcast: Broadcast) => void; // New prop added
+  onEdit: (broadcast: Broadcast) => void; 
 }
 
 export default function BroadcastsTable({ broadcasts, onDelete, onEdit }: Props) {
@@ -46,7 +46,7 @@ export default function BroadcastsTable({ broadcasts, onDelete, onEdit }: Props)
               </tr>
             ) : (
               broadcasts.map((broadcast) => (
-                <tr key={broadcast.id} className="hover:bg-admin-primary/5 transition-colors group">
+                <tr key={broadcast.id} className="hover:bg-admin-primary/5 transition-colors">
                   <td className="py-4 px-6">
                     <div className="text-admin-primary text-sm font-semibold">{broadcast.title}</div>
                     <div className="text-gray-500 text-xs mt-1 truncate max-w-xs">{broadcast.body}</div>
@@ -64,24 +64,24 @@ export default function BroadcastsTable({ broadcasts, onDelete, onEdit }: Props)
                     )}
                   </td>
                   <td className="py-4 px-6 text-right">
-                    {/* Actions container: only visible on row hover */}
-                    <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button 
-                        onClick={() => onEdit(broadcast)}
-                        className="text-gray-400 hover:text-admin-primary p-1.5 rounded hover:bg-admin-primary/10 transition-colors" 
-                        title="Edit"
-                      >
-                        <Pencil size={20} />
-                      </button>
-                      <button 
-                        onClick={() => onDelete(broadcast.id)}
-                        className="text-gray-400 hover:text-admin-error p-1.5 rounded hover:bg-red-50 transition-colors" 
-                        title="Delete"
-                      >
-                        <Trash2 size={20} />
-                      </button>
-                    </div>
-                  </td>
+  {/* Actions container: always visible */}
+  <div className="flex justify-end gap-2">
+    <button 
+      onClick={() => onEdit(broadcast)}
+      className="text-gray-400 hover:text-admin-primary p-1.5 rounded hover:bg-admin-primary/10 transition-colors" 
+      title="Edit"
+    >
+      <Pencil size={20} />
+    </button>
+    <button 
+      onClick={() => onDelete(broadcast.id)}
+      className="text-gray-400 hover:text-admin-error p-1.5 rounded hover:bg-red-50 transition-colors" 
+      title="Delete"
+    >
+      <Trash2 size={20} />
+    </button>
+  </div>
+</td>
                 </tr>
               ))
             )}

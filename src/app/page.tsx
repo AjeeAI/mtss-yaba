@@ -1,13 +1,13 @@
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import FounderMessage from '@/components/FounderMessage';
-import Admissions from '@/components/Admissions';
-import Footer from '@/components/Footer';
-import CampusGallery from '@/components/CampusGallery';
 import Stats from '@/components/Stats';
+import SchoolMissionVisionHistory from '@/components/SchoolMissionVisionHistory';
+import Admissions from '@/components/Admissions';
+import CampusGallery from '@/components/CampusGallery';
 import Testimonials from '@/components/Testimonials';
 import CiscoBadge from '@/components/CiscoBadge';
-import BentoSpotlight from '@/components/CinematicSpotlight';
+import Footer from '@/components/Footer';
 
 export default function Home() {
   return (
@@ -16,14 +16,12 @@ export default function Home() {
       <Hero />
       <FounderMessage />
       <Stats />
-      {/* <BentoSpotlight/> */}
+      <SchoolMissionVisionHistory />
       <Admissions />
       <CampusGallery />
       <Testimonials />
-      <CiscoBadge/>
+      <CiscoBadge />
       <Footer />
-      
-      {/* ❌ REMOVE <AnnouncementModal /> from here! */}
     </main>
   );
 }

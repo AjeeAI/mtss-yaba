@@ -81,28 +81,42 @@ export default function ContactPage() {
                 Fill out the form and our administrative team will get back to you within 24 hours.
               </p>
 
-              <div className="space-y-8">
+              <div className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <MapPin className="text-[#D4AF37] mt-1 shrink-0" size={24} />
                   <div>
-                    <h4 className="font-semibold text-white">Secondary School</h4>
-                    <p className="text-gray-400 text-sm mt-1 leading-relaxed">2 Olarewaju Adeniyi Close,<br/>Onike, Lagos State</p>
+                    <h4 className="font-semibold text-white">Secondary School (Onike - Main Campus)</h4>
+                    <p className="text-gray-400 text-sm mt-1 leading-relaxed">2, Olarewaju Adeniyi Close,<br/>Onike, Yaba, Lagos State</p>
                   </div>
                 </div>
 
                 <div className="flex items-start space-x-4">
                   <MapPin className="text-[#D4AF37] mt-1 shrink-0" size={24} />
                   <div>
-                    <h4 className="font-semibold text-white">Nursery / Primary</h4>
-                    <p className="text-gray-400 text-sm mt-1 leading-relaxed">99 St Finbars Road,<br/>Akoka, Lagos State</p>
+                    <h4 className="font-semibold text-white">Nursery &amp; Primary School (Prayer City)</h4>
+                    <p className="text-gray-400 text-sm mt-1 leading-relaxed">Kilometer 12, Lagos-Ibadan Expressway,<br/>Ibafo</p>
+                    <p className="text-[#D4AF37] text-xs mt-1.5 font-medium">
+                      Tel: 07031348090, 07012638125
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-4">
+                  <MapPin className="text-[#D4AF37] mt-1 shrink-0" size={24} />
+                  <div>
+                    <h4 className="font-semibold text-white">Nursery &amp; Primary School (Akoka)</h4>
+                    <p className="text-gray-400 text-sm mt-1 leading-relaxed">97/99, St. Finbarrs Road,<br/>Akoka, Lagos State</p>
+                    <p className="text-[#D4AF37] text-xs mt-1.5 font-medium">
+                      Tel: 08182610827, 07084474052
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex items-start space-x-4">
                   <Phone className="text-[#D4AF37] mt-1 shrink-0" size={24} />
                   <div>
-                    <h4 className="font-semibold text-white">Phone Inquiries</h4>
-                    <p className="text-gray-400 text-sm mt-1">Available during school hours</p>
+                    <h4 className="font-semibold text-white">General Inquiries</h4>
+                    <p className="text-gray-400 text-sm mt-1">Available during school hours (Mon - Fri: 8:00 AM - 4:00 PM)</p>
                   </div>
                 </div>
 

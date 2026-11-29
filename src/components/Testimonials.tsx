@@ -28,9 +28,9 @@ export default function Testimonials() {
     },
     {
       id: 4,
-      quote: "Choosing a school for your child is one of the most significant decisions a parent can make, and our experience with MOUNTAINTOP SCHOOL has been nothing short of transformative. What truly sets this school apart is its beautiful blend of rigorous academic standards and deeply rooted moral values. In a world where education often focuses solely on grades, MOUNTAINTOP SCHOOL focuses on the whole person. The dedicated teachers and staff don’t just instruct; they mentor, guide, and model the values of compassion, integrity, and service every single day. Our child has not only excelled academically but has also grown into an empathetic, community-minded individual with a strong sense of purpose. The nurturing, faith-filled environment provides a safe space for students to explore their potential, build lifelong friendships, and develop a resilient character. If you are looking for an institution that champions both intellectual growth and spiritual grounding, MOUNTAINTOP SCHOOL is the perfect place. It is more than just a school—it is a community and a family.....",
+      quote: "Choosing a school for your child is one of the most significant decisions a parent can make, and our experience with Mountain Top School has been nothing short of transformative. What truly sets this school apart is its beautiful blend of rigorous academic standards and deeply rooted moral values. In a world where education often focuses solely on grades, Mountain Top School focuses on the whole person. The dedicated teachers and staff don’t just instruct; they mentor, guide, and model the values of compassion, integrity, and service every single day. Our child has not only excelled academically but has also grown into an empathetic, community-minded individual with a strong sense of purpose. The nurturing, faith-filled environment provides a safe space for students to explore their potential, build lifelong friendships, and develop a resilient character. If you are looking for an institution that champions both intellectual growth and spiritual grounding, Mountain Top School is the perfect place. It is more than just a school—it is a community and a family.",
       author: "Grace Chukwuemeka",
-      role: "PTF",
+      role: "Vice Chairman, PTF",
       rating: 5
     },
     {

@@ -105,7 +105,7 @@ export default function Admissions() {
               </p>
               
               <p className="text-base text-gray-700 mb-8 max-w-2xl leading-relaxed">
-                Ensure all payments are made through our secure online portal or designated banking partners to secure your child's placement. Beware of fraudulent accounts.
+                Ensure all fee payments are made directly to the school's designated official bank accounts with verified bank tellers or transfer receipts to secure your child's placement. Cash payments are strictly prohibited. Beware of fraudulent individuals.
               </p>
               
               <Link 

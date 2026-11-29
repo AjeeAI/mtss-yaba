@@ -1,5 +1,6 @@
 'use client';
 import { FolderOpen, Video, ArrowLeft, Play } from 'lucide-react';
+import { getCampusLabel } from '@/lib/gallery';
 
 interface Props {
   albums: Record<string, any[]>;
@@ -69,7 +70,10 @@ export default function AlbumGrid({ albums, onSelectAlbum }: Props) {
                 </div>
               )}
 
-              {/* Updated Badge to say 'Items' instead of just 'Photos' */}
+              {/* Campus & Item Count Badges */}
+              <div className="absolute top-2 left-2 bg-admin-primary/85 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-full z-10 max-w-[60%] truncate">
+                {getCampusLabel(coverItem.campus)}
+              </div>
               <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs font-bold px-2.5 py-1 rounded-full z-10">
                 {items.length} {items.length === 1 ? 'Item' : 'Items'}
               </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, Search, Bell, HelpCircle, User } from 'lucide-react';
 
 interface TopNavProps {
@@ -8,6 +9,29 @@ interface TopNavProps {
 }
 
 export default function TopNav({ onToggleSidebar }: TopNavProps) {
+  const pathname = usePathname();
+  const isDashboard = pathname === '/admin' || pathname === '/admin/dashboard';
+
+  // If we are NOT on the dashboard, render a minimal mobile-only header.
+  // This keeps the desktop view clean while restoring the hamburger menu for mobile users.
+  if (!isDashboard) {
+    return (
+      <header className="md:hidden bg-admin-surface text-admin-primary shadow-sm border-b border-gray-200 h-16 flex items-center px-4 shrink-0">
+        <button 
+          onClick={onToggleSidebar}
+          className="p-2 text-admin-primary hover:bg-gray-100 rounded transition-colors mr-4"
+          aria-label="Toggle Sidebar"
+        >
+          <Menu size={24} />
+        </button>
+        <div className="font-black text-xl text-admin-primary">
+          MTSSAdmin
+        </div>
+      </header>
+    );
+  }
+
+  // --- THE FULL HEADER (Only shows on the main dashboard) ---
   return (
     <header className="bg-admin-surface text-admin-primary shadow-sm border-b border-gray-200 h-16 flex justify-between items-center px-4 md:px-8 shrink-0">
       

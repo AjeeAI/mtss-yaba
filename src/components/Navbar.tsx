@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import AnnouncementModal, { Announcement } from '@/components/AnnouncementModal';
 
-// --- UPDATED LINKS HERE (Added Contact) ---
+// --- MAIN NAV LINKS ---
 const navLinks = [
   { name: 'Home', href: '/#home', id: 'home' },
   { name: 'About MTSS', href: '/about', id: 'about' },
@@ -31,6 +31,9 @@ export default function Navbar() {
   
   const pathname = usePathname();
   const router = useRouter();
+
+  // Detect pages with light backgrounds where white nav text lacks contrast
+  const isLightHeader = pathname.startsWith('/gallery');
 
   const hashIds = navLinks.filter(link => link.href.includes('#')).map(link => link.id);
   const activeSection = useScrollspy(hashIds);
@@ -97,6 +100,10 @@ export default function Navbar() {
 
     if (isHomePage && isHashLink) {
       e.preventDefault();
+      
+      // --- THE FIX: Safely override the URL without double-hashing ---
+      window.history.pushState(null, '', href);
+      
       const element = document.getElementById(id);
       if (element) {
         const y = element.getBoundingClientRect().top + window.scrollY - 80;
@@ -104,6 +111,9 @@ export default function Navbar() {
       }
     } else if (isHomePage && href === '/') {
       e.preventDefault();
+      
+      // Clear any hashes if they explicitly click the root home link
+      window.history.pushState(null, '', '/');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -118,17 +128,21 @@ export default function Navbar() {
     }
   };
 
+  const useDarkNav = isScrolled || isLightHeader;
+
   return (
     <>
       <nav 
         className={`fixed w-full top-0 z-50 transition-all duration-300 ${
           isScrolled 
-            ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-gray-200/50 py-1' 
-            : 'bg-transparent border-transparent py-3'
+            ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-200/50' 
+            : isLightHeader
+              ? 'bg-white/85 backdrop-blur-md border-b border-gray-200/40 shadow-xs'
+              : 'bg-transparent border-transparent'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
+          <div className={`flex justify-between items-center transition-all duration-300 ${isScrolled ? 'h-16' : 'h-20'}`}>
             
             {/* Logo Section */}
             <div className="flex lg:flex-1 items-center justify-start">
@@ -148,7 +162,7 @@ export default function Navbar() {
             </div>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center justify-center space-x-6 xl:space-x-8">
+            <div className="hidden lg:flex items-center justify-center space-x-5 xl:space-x-7">
               {navLinks.map((link) => {
                 const isActive = checkIsActive(link.href, link.id);
                 
@@ -162,7 +176,7 @@ export default function Navbar() {
                       href={link.href}
                       onClick={(e) => handleNavClick(e, link.href, link.id)}
                       className={`text-sm font-medium transition-colors duration-300 ${
-                        isScrolled
+                        useDarkNav
                           ? (isActive ? 'text-[#3B2353] font-bold' : 'text-gray-800 hover:text-[#A93226]')
                           : (isActive ? 'text-white font-bold drop-shadow-md' : 'text-white/90 hover:text-[#D4AF37] drop-shadow-md')
                       }`}
@@ -184,7 +198,7 @@ export default function Navbar() {
                   target='_blank'
                   onClick={(e) => handleNavClick(e, '/admissions', 'admissions')} 
                   className={`px-5 py-2 text-sm font-bold bg-[#D4AF37] text-[#3B2353] rounded hover:bg-[#c5a130] transition-colors cursor-pointer ${
-                    isScrolled ? 'shadow-sm' : 'shadow-lg'
+                    useDarkNav ? 'shadow-sm' : 'shadow-lg'
                   }`}
                 >
                   Apply Now
@@ -195,8 +209,8 @@ export default function Navbar() {
               <button 
                 onClick={() => setIsModalOpen(true)}
                 className={`relative p-2 transition-colors focus:outline-none ${
-                  isScrolled 
-                    ? 'text-gray-600 hover:text-[#3B2353]' 
+                  useDarkNav 
+                    ? 'text-gray-700 hover:text-[#3B2353]' 
                     : 'text-white/90 hover:text-white drop-shadow-md'
                 }`}
                 title="View Announcements"
@@ -216,7 +230,7 @@ export default function Navbar() {
               <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={`focus:outline-none transition-colors duration-300 ${
-                  isScrolled ? 'text-[#3B2353]' : 'text-white drop-shadow-md'
+                  useDarkNav ? 'text-[#3B2353]' : 'text-white drop-shadow-md'
                 }`}
               >
                 <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -232,8 +246,8 @@ export default function Navbar() {
               <button 
                 onClick={() => setIsModalOpen(true)}
                 className={`relative p-2 transition-colors focus:outline-none ${
-                  isScrolled 
-                    ? 'text-gray-600' 
+                  useDarkNav 
+                    ? 'text-gray-700' 
                     : 'text-white drop-shadow-md'
                 }`}
               >
@@ -250,7 +264,7 @@ export default function Navbar() {
 
         {/* Mobile Menu Dropdown */}
         {isOpen && (
-          <div className="lg:hidden bg-white/95 backdrop-blur-lg border-t border-gray-100 pb-4 shadow-lg absolute w-full">
+          <div className="lg:hidden bg-white/95 backdrop-blur-lg border-t border-gray-100 pb-4 shadow-lg absolute w-full max-h-[85vh] overflow-y-auto">
             <div className="px-4 pt-2 pb-3 space-y-1">
               {navLinks.map((link) => {
                 const isActive = checkIsActive(link.href, link.id);
@@ -260,7 +274,7 @@ export default function Navbar() {
                     key={link.name}
                     href={link.href}
                     onClick={(e) => handleNavClick(e, link.href, link.id)}
-                    className={`block px-3 py-3 rounded-md text-base font-medium transition-colors ${
+                    className={`block px-3 py-2.5 rounded-md text-base font-medium transition-colors ${
                       isActive ? 'text-[#3B2353] bg-[#D4AF37]/10 border-l-4 border-[#D4AF37]' : 'text-gray-700 hover:text-[#A93226] hover:bg-white/50 border-l-4 border-transparent'
                     }`}
                   >
@@ -271,7 +285,7 @@ export default function Navbar() {
               
               {/* Conditionally Render Apply Now on Mobile */}
               {isAdmissionsOpen && (
-                <div className="mt-4 pt-4 border-t border-gray-200/50 flex flex-col space-y-3 px-3">
+                <div className="mt-4 pt-4 border-t border-gray-200/50 flex flex-col space-y-3 px-1">
                   <Link 
                     href="/admissions" 
                     onClick={(e) => handleNavClick(e, '/admissions', 'admissions')} 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { X, Megaphone, Clock, Sparkles, Check } from 'lucide-react';
 
 export interface Announcement {
@@ -18,10 +19,14 @@ interface Props {
 }
 
 export default function AnnouncementModal({ isOpen, onClose, announcements }: Props) {
+  const pathname = usePathname();
   
-  // Prevent background scrolling when the modal is open
+  // Only show if we are on the home page, the modal is open, and there is data
+  const shouldShow = pathname === '/' && isOpen && announcements.length > 0;
+
+  // Prevent background scrolling ONLY when the modal is actually visible
   useEffect(() => {
-    if (isOpen) {
+    if (shouldShow) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -30,9 +35,10 @@ export default function AnnouncementModal({ isOpen, onClose, announcements }: Pr
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [shouldShow]);
 
-  if (!isOpen || announcements.length === 0) return null;
+  // If we aren't on the home page, or it's closed, render nothing
+  if (!shouldShow) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-[#1a0f26]/80 backdrop-blur-md animate-in fade-in duration-500">

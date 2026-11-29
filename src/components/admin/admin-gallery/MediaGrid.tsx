@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Video, Trash2, ArrowLeft, Play, ExternalLink, X, Edit2 } from 'lucide-react';
+import { getCampusLabel } from '@/lib/gallery';
 
 interface Props {
   activeAlbum: string;
@@ -92,7 +93,8 @@ export default function MediaGrid({ activeAlbum, activeCategory, items, onBack, 
                   )}
                   
                   {/* Action Buttons (Edit & Delete) */}
-                  <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-all z-20">
+                  {/* Action Buttons (Edit & Delete) */}
+<div className="absolute top-2 right-2 flex gap-2 z-20">
                     <button 
                       onClick={(e) => { e.stopPropagation(); onEdit(item); }}
                       className="p-2 bg-white/95 text-gray-700 rounded-full hover:text-admin-primary hover:scale-110 shadow-sm transition-all"
@@ -114,7 +116,9 @@ export default function MediaGrid({ activeAlbum, activeCategory, items, onBack, 
 
                 <div className="p-4">
                   <p className="font-bold text-sm text-gray-800 truncate">{item.album}</p>
-                  <p className="text-xs text-gray-500 font-medium mt-0.5">{item.category}</p>
+                  <p className="text-xs text-gray-500 font-medium mt-0.5 truncate">
+                    {item.category} &middot; {getCampusLabel(item.campus)}
+                  </p>
                 </div>
               </div>
             );

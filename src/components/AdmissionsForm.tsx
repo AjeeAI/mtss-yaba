@@ -12,7 +12,7 @@ export default function AdmissionsForm() {
     dob: '',
     gender: '',
     admissionLevel: '',
-    campus: '',
+    campus: 'Mountain Top Secondary School (Onike, Yaba)',
     previousSchool: '',
     address: '',
     startTerm: '',
@@ -59,7 +59,7 @@ export default function AdmissionsForm() {
       // Reset form
       setFormData({
         parentName: '', email: '', phone: '', studentName: '', dob: '', gender: '',
-        admissionLevel: '', campus: '', previousSchool: '', address: '', startTerm: '',
+        admissionLevel: '', campus: 'Mountain Top Secondary School (Onike, Yaba)', previousSchool: '', address: '', startTerm: '',
         hasSpecialNeeds: false, specialNeedsDescription: '', confirmed: false
       });
     } catch (err: any) {
@@ -71,8 +71,8 @@ export default function AdmissionsForm() {
   return (
     <div id="admissions" className="w-full max-w-4xl mx-auto bg-white/5 p-8 md:p-12 rounded-3xl border border-white/10 shadow-2xl">
       <div className="mb-10 text-center">
-        <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">MTSS Application Form</h2>
-        <p className="text-gray-300">Complete the form below to begin the admissions process.</p>
+        <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">Online Admission Application</h2>
+        <p className="text-gray-300">Complete the form below to apply for admission into Mountain Top Secondary School (Onike, Yaba).</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
@@ -80,7 +80,7 @@ export default function AdmissionsForm() {
         {status === 'success' && (
           <div className="p-4 bg-emerald-500/20 border border-emerald-500/50 rounded-2xl flex items-center space-x-3 text-emerald-300">
             <CheckCircle2 size={24} />
-            <span>Application submitted successfully! Check your email for further instructions.</span>
+            <span>Application submitted successfully! Check your email for further entrance exam instructions.</span>
           </div>
         )}
 
@@ -141,44 +141,53 @@ export default function AdmissionsForm() {
         <div className="space-y-4">
           <h3 className="text-xl font-bold text-[#D4AF37] border-b border-white/10 pb-2">Application Details</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-300">School / Campus</label>
+              <input 
+                type="text" 
+                readOnly 
+                value="Mountain Top Secondary School (Onike, Yaba)" 
+                className="w-full bg-[#1a0f26]/70 border border-white/10 rounded-xl px-4 py-3 text-[#D4AF37] font-semibold cursor-not-allowed focus:outline-none" 
+              />
+              <input type="hidden" name="campus" value="Mountain Top Secondary School (Onike, Yaba)" />
+              <p className="text-[11px] text-gray-400">Main day secondary campus. For sister branches, see advisory notice above.</p>
+            </div>
+
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-300">Admission Level *</label>
               <select name="admissionLevel" required value={formData.admissionLevel} onChange={handleChange} className="w-full bg-[#1a0f26] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37]">
                 <option value="" disabled>Select Level</option>
-                <option value="Nursery">Nursery</option>
-                <option value="Primary">Primary</option>
-                <option value="JSS 1">JSS 1</option>
-                <option value="JSS 2">JSS 2</option>
-                <option value="JSS 3">JSS 3</option>
-                <option value="SSS 1">SSS 1</option>
-                <option value="SSS 2">SSS 2</option>
+                <option value="JSS 1">JSS 1 (Junior Secondary 1)</option>
+                <option value="JSS 2">JSS 2 (Junior Secondary 2)</option>
+                <option value="JSS 3">JSS 3 (Junior Secondary 3)</option>
+                <option value="SSS 1 Science">SSS 1 Science</option>
+                <option value="SSS 1 Commercial">SSS 1 Commercial</option>
+                <option value="SSS 1 Arts">SSS 1 Arts</option>
+                <option value="SSS 2 Science">SSS 2 Science</option>
+                <option value="SSS 2 Commercial">SSS 2 Commercial</option>
+                <option value="SSS 2 Arts">SSS 2 Arts</option>
               </select>
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">Preferred Campus *</label>
-              <select name="campus" required value={formData.campus} onChange={handleChange} className="w-full bg-[#1a0f26] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37]">
-                <option value="" disabled>Select Campus</option>
-                <option value="Nursery/Primary - Akoka">Nursery/Primary - Akoka</option>
-                <option value="Secondary School - Onike/Iwaya">Secondary School - Onike/Iwaya</option>
-              </select>
-            </div>
+
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-300">Preferred Start Term *</label>
               <select name="startTerm" required value={formData.startTerm} onChange={handleChange} className="w-full bg-[#1a0f26] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37]">
                 <option value="" disabled>Select Term</option>
-                <option value="First Term">First Term</option>
-                <option value="Second Term">Second Term</option>
-                <option value="Third Term">Third Term</option>
+                <option value="First Term (September)">First Term (September)</option>
+                <option value="Second Term (January)">Second Term (January)</option>
+                <option value="Third Term (April/May)">Third Term (April/May)</option>
               </select>
             </div>
+
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-300">Previous School Attended</label>
-              <input type="text" name="previousSchool" value={formData.previousSchool} onChange={handleChange} className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37]" />
+              <input type="text" name="previousSchool" value={formData.previousSchool} onChange={handleChange} placeholder="e.g. Previous School Name" className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37]" />
             </div>
           </div>
         </div>
 
-        {/* Section 4: Medical / Special Needs (Conditional Logic) */}
+        {/* Section 4: Medical / Special Needs */}
         <div className="space-y-4">
           <div className="flex items-center space-x-3 bg-black/20 p-4 rounded-xl border border-white/5">
             <input 
@@ -196,8 +205,9 @@ export default function AdmissionsForm() {
           
           {formData.hasSpecialNeeds && (
             <div className="space-y-2 animate-in fade-in slide-in-from-top-4 duration-300">
-              <label className="text-sm font-medium text-[#D4AF37]">Please describe the student's support needs *</label>
+              <label htmlFor="specialNeedsDescription" className="text-sm font-medium text-[#D4AF37]">Please describe the student's support needs *</label>
               <textarea 
+                id="specialNeedsDescription"
                 name="specialNeedsDescription" 
                 required={formData.hasSpecialNeeds}
                 rows={3} 
@@ -222,11 +232,11 @@ export default function AdmissionsForm() {
               className="w-5 h-5 mt-1 accent-[#D4AF37]"
             />
             <label htmlFor="confirmed" className="text-sm text-gray-400 cursor-pointer">
-              I confirm that the information provided is accurate to the best of my knowledge. I understand that providing false information may result in the rejection of this application.
+              I confirm that the information provided is accurate to the best of my knowledge. I understand that all fee payments must be made directly to official school bank accounts (no cash allowed).
             </label>
           </div>
 
-          <button type="submit" disabled={status === 'loading' || !formData.confirmed} className="w-full py-4 bg-[#D4AF37] text-[#3B2353] font-bold rounded-xl hover:bg-[#c5a130] transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer shadow-lg">
+          <button type="submit" disabled={status === 'loading'} className="w-full py-4 bg-[#D4AF37] text-[#3B2353] font-bold rounded-xl hover:bg-[#c5a130] transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer shadow-lg">
             {status === 'loading' ? (
               <span>Processing Application...</span>
             ) : (

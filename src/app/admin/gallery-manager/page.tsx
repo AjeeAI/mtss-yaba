@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Upload, Loader2, X, Save } from 'lucide-react';
+import { Upload, Loader2, X, Save, MapPin } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
+import { DEFAULT_CAMPUS, GALLERY_CAMPUSES } from '@/lib/gallery';
 import UploadModal from '@/components/admin/admin-gallery/UploadModal';
 import AlbumGrid from '@/components/admin/admin-gallery/AlbumGrid';
 import MediaGrid from '@/components/admin/admin-gallery/MediaGrid';
@@ -11,6 +12,7 @@ import ConfirmModal from '@/components/ConfirmModal';
 export default function AdminGalleryPage() {
   const [media, setMedia] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeCampus, setActiveCampus] = useState('All');
   const [activeCategory, setActiveCategory] = useState('All'); 
   const [activeAlbum, setActiveAlbum] = useState<string | null>(null); 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -67,11 +69,13 @@ export default function AdminGalleryPage() {
     e.preventDefault();
     if (!editingItem) return;
 
+    const updatedCampus = editingItem.campus || DEFAULT_CAMPUS;
     setIsSaving(true);
     try {
       const { error } = await supabase
         .from('gallery_media')
         .update({
+          campus: updatedCampus,
           category: editingItem.category,
           album: editingItem.album,
           alt_text: editingItem.alt_text, // <--- Corrected to alt_text
@@ -81,7 +85,8 @@ export default function AdminGalleryPage() {
       if (error) throw error;
       
       // Update local state for instant UI refresh
-      setMedia(media.map(item => item.id === editingItem.id ? editingItem : item));
+      const updatedItem = { ...editingItem, campus: updatedCampus };
+      setMedia(media.map(item => item.id === editingItem.id ? updatedItem : item));
       setEditingItem(null);
     } catch (err) {
       console.error("Error updating item:", err);
@@ -91,14 +96,19 @@ export default function AdminGalleryPage() {
     }
   }
 
+  const campusFilteredMedia = useMemo(() => {
+    if (activeCampus === 'All') return media;
+    return media.filter(item => (item.campus || DEFAULT_CAMPUS) === activeCampus);
+  }, [media, activeCampus]);
+
   const categories = useMemo(() => {
-    const uniqueCategories = Array.from(new Set(media.map(item => item.category).filter(Boolean)));
+    const uniqueCategories = Array.from(new Set(campusFilteredMedia.map(item => item.category).filter(Boolean)));
     return ['All', ...uniqueCategories];
-  }, [media]);
+  }, [campusFilteredMedia]);
 
   const filteredMedia = useMemo(() => {
-    return activeCategory === 'All' ? media : media.filter(item => item.category === activeCategory);
-  }, [media, activeCategory]);
+    return activeCategory === 'All' ? campusFilteredMedia : campusFilteredMedia.filter(item => item.category === activeCategory);
+  }, [campusFilteredMedia, activeCategory]);
 
   const albums = useMemo(() => {
     const groups: Record<string, any[]> = {};
@@ -129,20 +139,52 @@ export default function AdminGalleryPage() {
         </button>
       </header>
 
-      {/* Dynamic Category Filters */}
-      {!activeAlbum && !loading && categories.length > 1 && (
-        <div className="flex flex-wrap gap-2 mb-8 items-center justify-center">
-          {categories.map((cat) => (
+      {/* Campus & Dynamic Category Filters */}
+      {!activeAlbum && !loading && (
+        <div className="space-y-4 mb-8">
+          <div className="flex flex-wrap gap-2 items-center justify-center">
             <button
-              key={cat}
-              onClick={() => { setActiveCategory(cat); setActiveAlbum(null); }}
-              className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${
-                activeCategory === cat ? 'bg-admin-primary text-white shadow-md transform scale-105' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+              onClick={() => { setActiveCampus('All'); setActiveCategory('All'); setActiveAlbum(null); }}
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all duration-200 ${
+                activeCampus === 'All'
+                  ? 'bg-admin-gold text-admin-primary-container shadow-sm'
+                  : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
               }`}
             >
-              {cat}
+              <MapPin size={13} />
+              All Campuses
             </button>
-          ))}
+            {GALLERY_CAMPUSES.map((campus) => (
+              <button
+                key={campus.slug}
+                onClick={() => { setActiveCampus(campus.slug); setActiveCategory('All'); setActiveAlbum(null); }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all duration-200 ${
+                  activeCampus === campus.slug
+                    ? 'bg-admin-gold text-admin-primary-container shadow-sm'
+                    : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                <MapPin size={13} />
+                {campus.label}
+              </button>
+            ))}
+          </div>
+
+          {categories.length > 1 && (
+            <div className="flex flex-wrap gap-2 items-center justify-center">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => { setActiveCategory(cat); setActiveAlbum(null); }}
+                  className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${
+                    activeCategory === cat ? 'bg-admin-primary text-white shadow-md transform scale-105' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -170,6 +212,7 @@ export default function AdminGalleryPage() {
         onClose={() => setIsModalOpen(false)} 
         onSuccess={() => { setIsModalOpen(false); fetchMedia(); }}
         media={media}
+        defaultCampus={activeCampus === 'All' ? DEFAULT_CAMPUS : activeCampus}
       />
 
       {/* --- EDIT MODAL --- */}
@@ -188,6 +231,21 @@ export default function AdminGalleryPage() {
             </div>
 
             <form onSubmit={handleEditSave} className="p-6 space-y-5">
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-1.5">Campus</label>
+                <select
+                  value={editingItem.campus || DEFAULT_CAMPUS}
+                  onChange={(e) => setEditingItem({ ...editingItem, campus: e.target.value })}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-admin-primary/20 focus:border-admin-primary transition-all outline-none"
+                >
+                  {GALLERY_CAMPUSES.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-1.5">Category (Pill Filter)</label>
                 <input 

@@ -25,9 +25,9 @@ export default function Stats() {
     },
     {
       id: 4,
-      value: "15+",
-      label: "Clubs & Societies",
-      description: "From Robotics to Orchestra, we build well-rounded individuals."
+      value: "13",
+      label: "Active Clubs & Societies",
+      description: "From STEM to Press Club, building confident, well-rounded Christian scholars."
     }
   ];
 

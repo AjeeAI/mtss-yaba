@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { Mail, Calendar, ChevronDown, ChevronUp, Trash2, Reply, CheckCircle } from 'lucide-react';
 import { format } from 'date-fns';
+import ConfirmModal from '@/components/ConfirmModal'; // <-- Added import
 
 type Enquiry = {
   id: string;
@@ -21,7 +22,10 @@ export default function AdminEnquiriesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
-  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  
+  // --- Deletion State ---
+  const [itemToDelete, setItemToDelete] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetchEnquiries();
@@ -65,26 +69,32 @@ export default function AdminEnquiriesPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this message?");
-    if (!confirmDelete) return;
+  // --- 1. Trigger the Modal ---
+  const handleDeleteClick = (id: string) => {
+    setItemToDelete(id);
+  };
 
-    setIsDeleting(id);
+  // --- 2. Execute the Deletion ---
+  const executeDelete = async () => {
+    if (!itemToDelete) return;
+
+    setIsDeleting(true);
     try {
       const { error } = await supabase
         .from('contacts')
         .delete()
-        .eq('id', id);
+        .eq('id', itemToDelete);
 
       if (error) throw error;
 
-      setEnquiries(items => items.filter(item => item.id !== id));
-      if (expandedId === id) setExpandedId(null);
+      setEnquiries(items => items.filter(item => item.id !== itemToDelete));
+      if (expandedId === itemToDelete) setExpandedId(null);
     } catch (err) {
       console.error('Failed to delete message:', err);
       alert('Failed to delete message.');
     } finally {
-      setIsDeleting(null);
+      setIsDeleting(false);
+      setItemToDelete(null); // Close the modal
     }
   };
 
@@ -97,7 +107,7 @@ export default function AdminEnquiriesPage() {
   };
 
   return (
-    <div className="p-6 md:p-10 max-w-6xl mx-auto w-full min-h-screen bg-gray-50/30">
+    <div className="p-6 md:p-10 max-w-6xl mx-auto w-full min-h-screen bg-gray-50/30 relative">
       
       {/* Header matching the screenshot */}
       <div className="flex items-center gap-3 mb-8">
@@ -216,12 +226,11 @@ export default function AdminEnquiriesPage() {
                             )}
 
                             <button 
-                              onClick={() => handleDelete(enq.id)}
-                              disabled={isDeleting === enq.id}
+                              onClick={() => handleDeleteClick(enq.id)}
                               className="w-full py-2 bg-white border border-red-200 text-red-600 text-sm font-medium rounded-lg hover:bg-red-50 transition-colors flex items-center justify-center gap-2 mt-2"
                             >
                               <Trash2 size={16} />
-                              {isDeleting === enq.id ? 'Deleting...' : 'Delete'}
+                              Delete
                             </button>
                           </div>
                         </div>
@@ -235,6 +244,19 @@ export default function AdminEnquiriesPage() {
           })
         )}
       </div>
+
+      {/* --- CUSTOM CONFIRMATION MODAL --- */}
+      <ConfirmModal
+        isOpen={!!itemToDelete}
+        onClose={() => setItemToDelete(null)}
+        onConfirm={executeDelete}
+        title="Delete Message"
+        message="Are you sure you want to permanently delete this message? This action cannot be undone."
+        confirmText="Delete Message"
+        type="danger"
+        isLoading={isDeleting}
+      />
+
     </div>
   );
 }

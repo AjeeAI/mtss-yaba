@@ -12,9 +12,10 @@ const policies = [
         <p>
           Mountain Top Secondary School is viewed primarily as a ministry and not necessarily a profit-making venture. Therefore, the management keeps the fees at a highly subsidized and affordable level.
         </p>
-        <p className="font-bold text-[#A93226]">
-          PLEASE NOTE: NO CASH PAYMENTS ARE ALLOWED.
-        </p>
+        <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 font-bold text-xs uppercase tracking-wide flex items-center gap-2.5">
+          <AlertTriangle size={18} className="text-amber-400 shrink-0" />
+          <span>Please Note: No cash payments are allowed. Only official bank transactions are recognized.</span>
+        </div>
         <ul className="list-disc pl-5 space-y-1">
           <li>All fees are payable during the holiday or by the first week of the new term.</li>
           <li>Fees are paid to the school's bank accounts with tellers only.</li>

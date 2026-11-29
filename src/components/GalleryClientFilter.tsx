@@ -1,7 +1,8 @@
 'use client';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Play, X, Video } from 'lucide-react'; 
+import { Play, X, Video, MapPin } from 'lucide-react';
+import { GALLERY_CAMPUSES, getCampusLabel } from '@/lib/gallery';
 
 // Format HEIC image URLs
 const formatUrl = (url: string) => url ? url.replace(/\.(heic|heif)$/i, '.jpg') : '';
@@ -21,6 +22,7 @@ const getYouTubeThumbnail = (url: string) => {
 };
 
 export default function GalleryClientFilter() {
+  const [activeCampus, setActiveCampus] = useState<string>("All");
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [activeAlbum, setActiveAlbum] = useState<string | null>(null);
   
@@ -28,12 +30,12 @@ export default function GalleryClientFilter() {
   const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
   const [viewingImage, setViewingImage] = useState<string | null>(null);
 
-  // 1. Fetch Categories
-// 1. Fetch Categories
+  // 1. Fetch Categories (scoped by selected campus)
   const { data: dynamicCategories = [] } = useQuery({
-    queryKey: ['gallery-categories'],
+    queryKey: ['gallery-categories', activeCampus],
     queryFn: async () => {
-      const res = await fetch('/api/categories');
+      const params = activeCampus !== 'All' ? `?campus=${encodeURIComponent(activeCampus)}` : '';
+      const res = await fetch(`/api/categories${params}`);
       if (!res.ok) return ["All"];
       const data = await res.json();
       
@@ -50,15 +52,20 @@ export default function GalleryClientFilter() {
     }
   }, [dynamicCategories, activeCategory]);
 
-  // 2. Fetch Images for the Category
+  // 2. Fetch Images for the Campus & Category
   const fetchImages = async ({ pageParam = 0 }) => {
-    const res = await fetch(`/api/gallery?category=${activeCategory}&cursor=${pageParam}`);
+    const params = new URLSearchParams({
+      campus: activeCampus,
+      category: activeCategory,
+      cursor: String(pageParam),
+    });
+    const res = await fetch(`/api/gallery?${params.toString()}`);
     if (!res.ok) throw new Error('Network response was not ok');
     return res.json();
   };
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, status } = useInfiniteQuery({
-    queryKey: ['gallery', activeCategory],
+    queryKey: ['gallery', activeCampus, activeCategory],
     queryFn: fetchImages,
     initialPageParam: 0,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -77,6 +84,12 @@ export default function GalleryClientFilter() {
     return groups;
   }, [allImages]);
 
+  const handleCampusChange = (campusSlug: string) => {
+    setActiveCampus(campusSlug);
+    setActiveCategory("All");
+    setActiveAlbum(null);
+  };
+
   const handleCategoryChange = (category: string) => {
     setActiveCategory(category);
     setActiveAlbum(null); 
@@ -85,6 +98,38 @@ export default function GalleryClientFilter() {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
       
+      {/* --- CAMPUS FILTER TABS --- */}
+      <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-6">
+        <button
+          onClick={() => handleCampusChange("All")}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
+            activeCampus === "All"
+              ? "bg-[#3B2353] text-white shadow-md"
+              : "bg-white/80 text-[#3B2353] border border-[#3B2353]/15 hover:border-[#3B2353]/40"
+          }`}
+        >
+          <MapPin size={13} />
+          All Campuses
+        </button>
+        {GALLERY_CAMPUSES.map((campus) => {
+          const isActive = activeCampus === campus.slug;
+          return (
+            <button
+              key={campus.slug}
+              onClick={() => handleCampusChange(campus.slug)}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
+                isActive
+                  ? "bg-[#3B2353] text-white shadow-md"
+                  : "bg-white/80 text-[#3B2353] border border-[#3B2353]/15 hover:border-[#3B2353]/40"
+              }`}
+            >
+              <MapPin size={13} />
+              {campus.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* --- STYLIZED CATEGORY PILLS --- */}
       <div className="flex flex-wrap justify-center gap-3 sm:gap-4 mb-16">
         {dynamicCategories.map((category: string) => {
@@ -168,6 +213,9 @@ export default function GalleryClientFilter() {
                     
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-500 pointer-events-none"></div>
                     
+                    <div className="absolute top-4 left-4 bg-[#3B2353]/80 backdrop-blur-md border border-white/20 text-white text-[11px] font-semibold tracking-wide px-3 py-1 rounded-full shadow-lg pointer-events-none max-w-[55%] truncate">
+                      {getCampusLabel(coverImage?.campus)}
+                    </div>
                     <div className="absolute top-4 right-4 bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-bold tracking-wide px-4 py-1.5 rounded-full shadow-lg pointer-events-none">
                       {albumImages.length} {albumImages.length === 1 ? 'Item' : 'Items'}
                     </div>
