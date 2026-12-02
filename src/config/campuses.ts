@@ -12,10 +12,6 @@ export interface CampusData {
   phone: string;
   whatsapp: string;
   heroImage: string;
-  leadershipTitle: string;
-  leadershipName: string;
-  leadershipSubtitle: string;
-  leadershipAddress: string;
   curriculumSummary: string;
   curriculumStages: string[];
   features: { title: string; desc: string; icon: string }[];
@@ -39,10 +35,6 @@ export const CAMPUSES: Record<string, CampusData> = {
     phone: '+234 (0) 800 000 0001',
     whatsapp: '+234 (0) 800 000 0001',
     heroImage: 'https://res.cloudinary.com/dzt3imk5w/image/upload/v1778089560/imgi_19_655211024_18082785305364612_6761735849518066849_n_xd77bt.jpg',
-    leadershipTitle: 'Principal',
-    leadershipName: 'The Principal',
-    leadershipSubtitle: 'B.Sc. Ed, M.Ed, TRCN Certified',
-    leadershipAddress: 'Welcome to Mountain Top Secondary School, Onike Yaba. Here, we nurture spiritual discernment, moral rectitude, and undeniable academic prowess. Our students are taught to lead with conviction, excel in national and international examinations, and carry the fire of godly wisdom into every sphere of life.',
     curriculumSummary: 'Comprehensive Upper Basic (JSS 1-3) and Senior Secondary (SSS 1-3) tracks spanning Sciences, Technology, Humanities, and Business Studies, fully certified for State, NECO, and WASSCE examinations.',
     curriculumStages: [
       'Upper Basic Education (JSS 1 - JSS 3)',
@@ -108,10 +100,6 @@ export const CAMPUSES: Record<string, CampusData> = {
     phone: '07031348090, 07012638125',
     whatsapp: '07031348090',
     heroImage: 'https://res.cloudinary.com/dzt3imk5w/image/upload/v1779699881/ChatGPT_Image_May_25_2026_12_29_14_AM_ruhvv5.png',
-    leadershipTitle: 'Headmistress',
-    leadershipName: 'The Headmistress',
-    leadershipSubtitle: 'Early Childhood & Primary Educator',
-    leadershipAddress: 'At Mountain Top Nursery and Primary School, Prayer City, we cherish the formative years of every child. We combine Christian character formation with foundational learning in a serene, focused environment along the Lagos-Ibadan corridor.',
     curriculumSummary: 'Blended Montessori and Early Years Foundation Stage (EYFS) for Nursery classes, followed by a robust British-Nigerian Primary Curriculum preparing pupils for national common entrance examinations.',
     curriculumStages: [
       'Creche & Infant Daycare',
@@ -177,10 +165,6 @@ export const CAMPUSES: Record<string, CampusData> = {
     phone: '08182610827, 07084474052',
     whatsapp: '08182610827',
     heroImage: 'https://res.cloudinary.com/dzt3imk5w/image/upload/v1778089551/imgi_28_649859305_17975274029843285_1120475462290342372_n_tqy4a5.jpg',
-    leadershipTitle: 'Headmistress',
-    leadershipName: 'The Headmistress',
-    leadershipSubtitle: 'Early Childhood Education Specialist',
-    leadershipAddress: 'At Mountain Top Nursery and Primary School, we cherish the formative years of every child. We combine the warmth of Christian love with rigorous early foundational learning—from Jolly Phonics and early STEM to handwriting and character training. Every child is guided to discover their God-given potential in a safe, vibrant environment.',
     curriculumSummary: 'Blended Montessori and Early Years Foundation Stage (EYFS) for Nursery classes, followed by a robust British-Nigerian Primary Curriculum preparing pupils for national common entrance examinations.',
     curriculumStages: [
       'Creche & Infant Daycare (3 Months - 18 Months)',

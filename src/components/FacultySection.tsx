@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
-import { Award, Quote, GraduationCap, Expand, Users, X } from 'lucide-react';
+import { GraduationCap, Expand, Users, X } from 'lucide-react';
 
 export interface FacultyMember {
   name: string;
@@ -102,49 +102,6 @@ export default function FacultySection() {
           <p className="text-gray-300 text-sm md:text-base leading-relaxed">
             Mountain Top Secondary School is staffed by an army of spirit-filled, professionally certified, and dedicated educators committed to intellectual rigor, godly character, and global distinction.
           </p>
-        </div>
-
-        {/* --- PRINCIPAL'S LEADERSHIP SPOTLIGHT --- */}
-        <div className="bg-white/5 rounded-3xl p-8 md:p-12 border border-[#D4AF37]/30 shadow-2xl relative overflow-hidden">
-          <div className="max-w-4xl mx-auto space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 text-red-300 text-xs font-bold uppercase tracking-wider border border-red-500/20">
-                <Award size={14} className="text-[#D4AF37]" />
-                From the Desk of the Principal
-              </div>
-
-              <h3 className="text-2xl md:text-3xl font-serif font-bold text-white leading-snug">
-                Inspiring Every Scholar Toward Godly Purpose &amp; Academic Prowess
-              </h3>
-
-              <div className="relative text-gray-300 text-sm md:text-base leading-relaxed space-y-4">
-                <Quote className="absolute -top-3 -left-3 text-[#D4AF37]/20 w-12 h-12 -z-10" />
-                <p>
-                  Welcome to Mountain Top Secondary School, Onike Yaba—a sanctuary of learning where faith and intellect meet in divine harmony. At MTSS, we believe every child is not merely a pupil to be instructed, but a divine heritage waiting to be unlocked.
-                </p>
-                <p>
-                  Our academic system is deliberately rigorous, equipping students to excel in WASSCE, NECO, and JAMB while acquiring real-world digital capabilities through our certified Cisco Networking Academy. Beyond examinations, our primary assignment is to form unbreakable moral integrity and total discipline in each child.
-                </p>
-                <p>
-                  Together with our spirit-filled faculty, we partner closely with parents to ensure that every student leaves our halls confident, grounded in the Word of God, and fully equipped to transform their world.
-                </p>
-              </div>
-
-              {/* Leadership Indicators */}
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 text-center">
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                  <p className="text-xl font-bold text-[#D4AF37]">1:15</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">Teacher-Student Ratio</p>
-                </div>
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                  <p className="text-xl font-bold text-emerald-400">100%</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">WAEC Pass Rate</p>
-                </div>
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                  <p className="text-xl font-bold text-white">ACSI &amp; Cisco</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">Accredited Standards</p>
-                </div>
-              </div>
-          </div>
         </div>
 
         {/* --- FACULTY & SUBJECT SPECIALISTS DIRECTORY --- */}
