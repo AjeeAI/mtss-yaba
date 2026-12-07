@@ -69,15 +69,6 @@
 
 ### 2. Mountain Top Secondary School (Onike, Yaba)
 
-- [!] **Principal's Portrait**
-  - *Current Status:* **PLACEHOLDER IN CODE.**
-  - *Location:* [`src/components/FacultySection.tsx`](file:///c:/dev/mtss-onike-yaba/src/components/FacultySection.tsx#L123-L151) (currently renders an icon placeholder).
-  - *Pending:* Formal high-resolution portrait photograph of the Principal.
-- [!] **Principal's Bio & Address**
-  - *Current Status:* **PLACEHOLDER IN CODE.**
-  - *Location:* [`src/components/FacultySection.tsx`](file:///c:/dev/mtss-onike-yaba/src/components/FacultySection.tsx#L154-L195).
-  - *Current Content:* Name is written as *"The Principal"*, credentials are generic (*"M.Ed, B.Sc. Ed, TRCN"*), and welcome speech is draft copy.
-  - *Pending:* Full Name, verified academic qualifications, and 150–200 word signed Welcome Address.
 - [!] **JAMB Wall of Excellence Leaderboard**
   - *Current Status:* **PLACEHOLDER IN CODE.**
   - *Location:* [`src/app/(public)/academics/page.tsx`](file:///c:/dev/mtss-onike-yaba/src/app/(public)/academics/page.tsx#L22-L71).
@@ -168,10 +159,9 @@
 To achieve 100% completion with zero placeholders, only the following items remain needed:
 
 1. **Onike Secondary School Phone Line(s):** Direct contact number for general secondary inquiries.
-2. **The Principal's Profile:** Name, high-res portrait photo, and approved 150-word Welcome Address.
-3. **Management Staff Names & Photos:** Real names and headshots for the VPs and 6 HODs in [`FacultySection.tsx`](file:///c:/dev/mtss-onike-yaba/src/components/FacultySection.tsx) (or confirmation to leave as role titles).
-4. **JAMB Wall of Excellence:** 4–8 real student records with scores and universities (or approval to hide this section until next session).
-5. **Schoolup Portal Link:** The official Schoolup link to connect with admissions.
-6. **Partner Logos:** Official high-res logo files for Cisco Networking Academy and ACSI.
-7. **School Founding Year:** Calendar year MTSS was founded.
-8. **Media:** High-res photos for Tech Spark, STEMfest, Choir, and Graduation for the gallery.
+2. **Management Staff Names & Photos:** Real names and headshots for the VPs and 6 HODs in [`FacultySection.tsx`](file:///c:/dev/mtss-onike-yaba/src/components/FacultySection.tsx) (or confirmation to leave as role titles).
+3. **JAMB Wall of Excellence:** 4–8 real student records with scores and universities (or approval to hide this section until next session).
+4. **Schoolup Portal Link:** The official Schoolup link to connect with admissions.
+5. **Partner Logos:** Official high-res logo files for Cisco Networking Academy and ACSI.
+6. **School Founding Year:** Calendar year MTSS was founded.
+7. **Media:** High-res photos for Tech Spark, STEMfest, Choir, and Graduation for the gallery.

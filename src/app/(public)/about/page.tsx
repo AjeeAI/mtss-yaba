@@ -70,7 +70,7 @@ export default function AboutPage() {
         </section>
       </div>
 
-      {/* Dedicated Faculty Section (Principal Spotlight & Faculty Directory) */}
+      {/* Dedicated Faculty Section (Departments & Staff Directory) */}
       <div className="my-16">
         <FacultySection />
       </div>

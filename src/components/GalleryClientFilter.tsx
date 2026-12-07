@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Play, X, Video, MapPin } from 'lucide-react';
+import { Play, X, Video, MapPin, ChevronDown } from 'lucide-react';
 import { GALLERY_CAMPUSES, getCampusLabel } from '@/lib/gallery';
 
 // Format HEIC image URLs
@@ -130,27 +130,30 @@ export default function GalleryClientFilter() {
         })}
       </div>
 
-      {/* --- STYLIZED CATEGORY PILLS --- */}
-      <div className="flex flex-wrap justify-center gap-3 sm:gap-4 mb-16">
-        {dynamicCategories.map((category: string) => {
-          const isActive = activeCategory === category;
-          return (
-            <button
-              key={category}
-              onClick={() => handleCategoryChange(category)}
-              className={`relative px-6 py-2.5 rounded-full text-sm font-semibold tracking-wide transition-all duration-500 overflow-hidden ${
-                isActive 
-                  ? "text-white shadow-[0_8px_30px_rgb(169,50,38,0.3)] scale-105" 
-                  : "text-gray-600 bg-white border border-gray-200 hover:border-transparent hover:shadow-lg hover:-translate-y-0.5"
-              }`}
+      {/* --- CATEGORY DROPDOWN --- */}
+      <div className="flex justify-center mb-16">
+        <label className="flex items-center gap-3">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#3B2353]">
+            Category
+          </span>
+          <div className="relative">
+            <select
+              value={activeCategory}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              className="appearance-none w-60 sm:w-72 pl-4 pr-10 py-2.5 rounded-xl bg-white border border-gray-200 text-sm font-semibold text-[#3B2353] shadow-sm cursor-pointer transition-colors hover:border-[#A93226]/50 focus:outline-none focus:border-[#A93226] focus:ring-2 focus:ring-[#A93226]/20"
             >
-              {isActive && (
-                <div className="absolute inset-0 bg-gradient-to-r from-[#A93226] to-[#8E281F] z-0"></div>
-              )}
-              <span className="relative z-10">{category.replace(/_/g, ' ')}</span>
-            </button>
-          );
-        })}
+              {dynamicCategories.map((category: string) => (
+                <option key={category} value={category}>
+                  {category === 'All' ? 'All Categories' : category.replace(/_/g, ' ')}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={16}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A93226] pointer-events-none"
+            />
+          </div>
+        </label>
       </div>
 
       {/* --- LOADING & ERROR STATES --- */}

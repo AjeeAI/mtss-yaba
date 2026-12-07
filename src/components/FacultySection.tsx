@@ -44,18 +44,6 @@ const FACULTY_MEMBERS: FacultyMember[] = [
     image: "https://res.cloudinary.com/dzt3imk5w/image/upload/v1795802813/WhatsApp_Image_2026-11-27_at_13.54.37_3_dd319m.jpg",
     initials: "LG",
   },
-  {
-    name: "Department of ICT & Computing",
-    initials: "IT",
-  },
-  {
-    name: "Guidance, Counseling & Chaplaincy",
-    initials: "GC",
-  },
-  {
-    name: "Vocational & Creative Arts",
-    initials: "VA",
-  },
 ];
 
 interface SelectedPhoto {
