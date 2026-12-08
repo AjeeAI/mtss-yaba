@@ -19,6 +19,82 @@ export default function AboutPage() {
           </p>
         </section>
 
+        {/* Our School History */}
+        <section id="history" className="scroll-mt-28 space-y-10">
+          <div className="space-y-5">
+            <h2 className="text-3xl font-bold border-b border-white/20 pb-4">Our School History</h2>
+            <p className="text-gray-300 leading-relaxed">
+              Mountain Top Secondary School was founded on the vision given to our Proprietor, Dr. D. K. Olukoya, the General Overseer of Mountain of Fire and Miracles Ministries (Worldwide).
+            </p>
+            <p className="text-gray-300 leading-relaxed">
+              The school commenced on <span className="text-white font-semibold">September 17, 2007</span>, at 44 Montgomery Street, Yaba, on the third floor of the Nursery and Primary School building. It began with <span className="text-white font-semibold">34 pioneer students</span> admitted into the Junior Secondary School under the leadership of our Pioneer Principal, Mrs. Hannah N. Alalade, and guided by our Board of Governors, chaired by Mrs. M. R. A. Adeleke.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* Board of Governors */}
+            <div className="bg-white/5 p-7 rounded-2xl border border-white/10">
+              <h3 className="text-lg font-bold text-admin-gold mb-4">Board of Governors</h3>
+              <ul className="space-y-3 text-sm">
+                {[
+                  ['Mrs. M. R. A. Adeleke', 'Chairperson'],
+                  ['Pastor Solomon Akinade', 'Member'],
+                  ['Mrs. Tola M. Oshungbokun', 'Member'],
+                  ['Mrs. Hannah N. Alalade', 'Secretary'],
+                ].map(([name, role]) => (
+                  <li key={name} className="flex flex-col">
+                    <span className="text-white font-semibold">{name}</span>
+                    <span className="text-gray-400 text-xs">{role}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Pioneering Teachers */}
+            <div className="bg-white/5 p-7 rounded-2xl border border-white/10">
+              <h3 className="text-lg font-bold text-admin-gold mb-4">Pioneering Teachers</h3>
+              <ul className="space-y-3 text-sm">
+                {[
+                  ['Mr. Isaac Ajayi', 'Mathematics, Integrated Science, Introductory Technology, and Agricultural Science'],
+                  ['Mrs. Enendu N. C.', 'English and Literature'],
+                  ['Miss Mobolaji Bello', 'Social Studies and Christian Religious Knowledge (CRK)'],
+                  ['Miss Olaore Christianah Kehinde', 'Computer Studies'],
+                  ['Miss Olayode Comfort', 'Business Studies'],
+                ].map(([name, subjects]) => (
+                  <li key={name} className="flex flex-col">
+                    <span className="text-white font-semibold">{name}</span>
+                    <span className="text-gray-400 text-xs leading-relaxed">{subjects}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Supporting Teachers */}
+            <div className="bg-white/5 p-7 rounded-2xl border border-white/10">
+              <h3 className="text-lg font-bold text-admin-gold mb-1">Supporting Teachers</h3>
+              <p className="text-xs text-gray-400 mb-4">From the Primary Section</p>
+              <ul className="space-y-3 text-sm">
+                {[
+                  ['Mrs. Ojo D. I.', 'Yoruba'],
+                  ['Mr. Onishakin', 'Music'],
+                  ['Mr. Maglow', 'French'],
+                  ['Mr. S. Icloghor', 'Oral English'],
+                  ['Mrs. R. Anyadiegwu', 'Fine Art'],
+                ].map(([name, subject]) => (
+                  <li key={name} className="flex flex-col">
+                    <span className="text-white font-semibold">{name}</span>
+                    <span className="text-gray-400 text-xs">{subject}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <p className="text-gray-300 leading-relaxed">
+            What started small with a team of dedicated pioneering teachers has grown into a school committed to godliness, discipline, and academic excellence. A major milestone was recorded in <span className="text-white font-semibold">2014</span>, when the school presented its first candidates for the West African Senior School Certificate Examination (WASSCE).
+          </p>
+        </section>
+
         {/* Vision & Mission Grid */}
         <section className="grid md:grid-cols-2 gap-12">
           {/* Vision */}
@@ -58,7 +134,7 @@ export default function AboutPage() {
           <div className="grid md:grid-cols-2 gap-8 text-gray-300">
             <ul className="space-y-3 list-disc pl-5">
               <li>To encourage social development through interactions with other children.</li>
-              <li>To help each child discover and actualize God's plan for his/her life in His kingdom, his/her society and their world at large.</li>
+              <li>To help each child discover and actualize God&apos;s plan for his/her life in His kingdom, his/her society and their world at large.</li>
               <li>To train the youth to be a well balanced and cultured individual.</li>
               <li>To train the boys and girls to develop a deep sense of honesty, integrity and industry.</li>
             </ul>

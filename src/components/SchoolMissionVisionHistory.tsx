@@ -9,24 +9,24 @@ import Link from 'next/link';
 export default function SchoolMissionVisionHistory() {
   const milestones = [
     {
-      year: "Divine Inception",
-      title: "Foundational Mandate",
-      desc: "Conceived through divine revelation under the General Overseer, Dr. D.K. Olukoya, to raise an army of Christian scholars.",
+      year: "The Vision",
+      title: "A Divine Mandate",
+      desc: "Founded on the vision given to our Proprietor, Dr. D. K. Olukoya, General Overseer of Mountain of Fire and Miracles Ministries (Worldwide).",
     },
     {
-      year: "Academic Expansion",
-      title: "Science & Technology Labs",
-      desc: "Establishment of modern physics, chemistry, biology, and digital ICT suites ensuring 100% practical examination success.",
+      year: "17 September 2007",
+      title: "Doors Open in Yaba",
+      desc: "The school began at 44 Montgomery Street, Yaba, with 34 pioneer students admitted into the Junior Secondary School.",
     },
     {
-      year: "Accreditations",
-      title: "Cisco & ACSI Partnerships",
-      desc: "Certified as an official Cisco Networking Academy and inducted into the Association of Christian Schools International.",
+      year: "Pioneer Leadership",
+      title: "Principal & Board",
+      desc: "Led by Pioneer Principal Mrs. Hannah N. Alalade and guided by the Board of Governors, chaired by Mrs. M. R. A. Adeleke.",
     },
     {
-      year: "Multi-Campus Growth",
-      title: "Prayer City & Yaba Primary",
-      desc: "Expanding the vision into early-childhood foundational learning at Akoka and full secondary boarding in Prayer City.",
+      year: "2014",
+      title: "First WASSCE Candidates",
+      desc: "A major milestone: the school presented its first candidates for the West African Senior School Certificate Examination.",
     },
   ];
 
@@ -133,12 +133,12 @@ export default function SchoolMissionVisionHistory() {
                 <Clock size={22} />
               </div>
               <div>
-                <h3 className="text-2xl font-serif font-bold text-white">The History of Mountain Top Schools</h3>
-                <p className="text-xs text-gray-400">A journey of divine purpose, perseverance, and continuous expansion</p>
+                <h3 className="text-2xl font-serif font-bold text-white">Our School History</h3>
+                <p className="text-xs text-gray-400">From 34 pioneer students to a school committed to godliness, discipline, and academic excellence</p>
               </div>
             </div>
-            <Link 
-              href="/about" 
+            <Link
+              href="/about#history"
               className="text-xs font-bold text-[#D4AF37] hover:underline flex items-center gap-1"
             >
               Explore Detailed History <ChevronRight size={14} />
